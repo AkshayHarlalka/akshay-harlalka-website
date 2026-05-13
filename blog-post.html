@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why 80% of Hardware Startups Fail at DFM — Akshay Harlalka</title>
+  <meta name="description" content="Design for Manufacturability is not a checklist item. Here's what most founding teams get wrong and how to beat the odds." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>
+    /* ===== BLOG POST SPECIFIC STYLES ====================== */
+    .post-hero {
+      background: var(--black);
+      padding: 160px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .post-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .post-hero-inner { position: relative; z-index: 1; max-width: 760px; }
+    .post-hero .post-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .post-hero .post-meta span { display: flex; align-items: center; gap: 8px; }
+    .post-hero h1 { color: var(--white); font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; }
+    .post-hero .post-intro {
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.7;
+      margin-top: 24px;
+      max-width: 580px;
+    }
+
+    /* Post layout */
+    .post-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 80px;
+      align-items: start;
+      padding: 80px 0 120px;
+    }
+
+    /* Article body */
+    .post-body { max-width: none; min-width: 0; } /* min-width:0 lets grid item shrink */
+    .post-body h2 {
+      font-size: clamp(1.4rem, 2.5vw, 1.875rem);
+      margin: 52px 0 18px;
+      padding-top: 20px;
+    }
+    .post-body h3 {
+      font-size: 1.2rem;
+      margin: 36px 0 14px;
+    }
+    .post-body p {
+      font-size: 1.0625rem;
+      color: var(--text);
+      line-height: 1.8;
+      margin-bottom: 22px;
+      max-width: none;
+    }
+    .post-body ul, .post-body ol {
+      list-style: none;
+      margin: 20px 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .post-body ul li {
+      padding-left: 24px;
+      position: relative;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .post-body ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+    }
+    .post-body ol { list-style: none; counter-reset: ol-counter; }
+    .post-body ol li {
+      counter-increment: ol-counter;
+      padding-left: 36px;
+      position: relative;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    .post-body ol li::before {
+      content: counter(ol-counter, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      font-weight: 700;
+      top: 4px;
+    }
+    .post-body blockquote {
+      border-left: 3px solid var(--black);
+      margin: 36px 0;
+      padding: 20px 32px;
+      background: var(--off-white);
+    }
+    .post-body blockquote p {
+      font-size: 1.15rem;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--black);
+      margin-bottom: 0;
+      line-height: 1.6;
+    }
+    .post-body .callout {
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      margin: 36px 0;
+      background: var(--off-white);
+    }
+    .post-body .callout p { font-size: 0.95rem; margin-bottom: 0; }
+    .post-body .callout strong { color: var(--black); }
+
+    /* Image placeholder */
+    .post-image {
+      width: 100%;
+      height: 320px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 40px 0;
+    }
+    .post-image span {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+    }
+
+    /* Author box */
+    .author-box {
+      border: 1px solid var(--border);
+      padding: 36px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      margin-top: 64px;
+    }
+    .author-box-avatar {
+      width: 72px;
+      height: 72px;
+      background: var(--off-white);
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .author-box-name  { font-weight: 700; margin-bottom: 4px; }
+    .author-box-title { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; }
+    .author-box-bio   { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; max-width: none; }
+
+    /* Sidebar */
+    .post-sidebar { position: sticky; top: 96px; }
+    .sidebar-section { margin-bottom: 40px; }
+    .sidebar-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+      display: block;
+    }
+    .toc-list { display: flex; flex-direction: column; gap: 0; }
+    .toc-list a {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: block;
+      transition: color var(--t-fast);
+    }
+    .toc-list a:hover { color: var(--black); }
+    .sidebar-cta {
+      border: 1px solid var(--black);
+      padding: 28px 24px;
+      background: var(--black);
+    }
+    .sidebar-cta h5 { color: var(--white); margin-bottom: 10px; font-size: 0.95rem; }
+    .sidebar-cta p  { color: rgba(255,255,255,0.55); font-size: 0.82rem; line-height: 1.6; margin-bottom: 20px; max-width: none; }
+
+    /* Related posts */
+    .related-posts {
+      border-top: 1px solid var(--border);
+      padding-top: 64px;
+      margin-top: 0;
+    }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 40px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .post-layout { grid-template-columns: 1fr; gap: 0; }
+      .post-sidebar { display: none; }
+      .related-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .related-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+</head>
+<body>
+
+  <!-- ===== HEADER ========================================== -->
+  <header class="site-header" id="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">AH</span>
+          <span class="logo-name">Akshay Harlalka</span>
+        </a>
+        <nav class="main-nav">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="blog.html" class="active">Blog</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <a href="contact.html" class="btn btn-white btn-sm header-cta">Book a Free Call</a>
+        <button class="mobile-toggle" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="about.html">About</a>
+      <a href="products.html">Products</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+      <div class="mobile-cta"><a href="contact.html" class="btn btn-white btn-full">Book a Free Call</a></div>
+    </nav>
+  </header>
+
+  <!-- ===== POST HERO ======================================= -->
+  <section class="post-hero">
+    <div class="container">
+      <div class="post-hero-inner">
+        <div class="post-meta">
+          <span><a href="blog.html" style="color:rgba(255,255,255,0.35); transition:color 0.15s ease;">← All Articles</a></span>
+          <span>Mar 10, 2026</span>
+          <span>6 min read</span>
+          <span>DFM &amp; Manufacturing</span>
+        </div>
+        <h1>Why 80% of Hardware Startups Fail at the DFM Stage<br>(And How to Beat the Odds)</h1>
+        <p class="post-intro">
+          Design for Manufacturability is not a checklist item. It's a mindset that should be
+          present from the very first concept sketch. Here's what most founding teams get wrong.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POST CONTENT ==================================== -->
+  <div class="container">
+    <div class="post-layout">
+
+      <!-- Article -->
+      <article class="post-body">
+
+        <p>
+          I've reviewed hundreds of hardware designs over the past decade. The ones that fail
+          at manufacturing almost never fail because the engineer wasn't talented enough.
+          They fail because DFM was treated as a late-stage activity — something you think about
+          after the design is "done".
+        </p>
+        <p>
+          This is the single most expensive mistake a hardware startup can make, and it's almost
+          entirely avoidable.
+        </p>
+
+        <h2>What DFM Actually Means (Most Teams Get This Wrong)</h2>
+        <p>
+          Design for Manufacturability means designing your product in a way that makes it
+          reliably and cost-effectively buildable at your target volume. That sounds obvious.
+          But in practice, most teams interpret DFM as a review step — something a contract
+          manufacturer flags when you send them your files.
+        </p>
+        <p>
+          That's DFM as damage control. What you want is DFM as a design input.
+        </p>
+        <blockquote>
+          <p>
+            "The best time to catch a DFM problem is before the design exists.
+            The second best time is before you've committed to a manufacturing process."
+          </p>
+        </blockquote>
+        <p>
+          By the time your CM is flagging draft angle problems and undercut features, you've
+          already made dozens of decisions that constrain your options and drive up your costs.
+        </p>
+
+        <h2>The Three DFM Failures I See Most Often</h2>
+
+        <h3>1. Designing Without Knowing Your Manufacturing Process</h3>
+        <p>
+          Injection moulding, sheet metal fabrication, CNC machining, die casting — each process
+          has fundamentally different design rules. Wall thickness requirements, draft angles,
+          tolerances, and surface finish constraints are not interchangeable between processes.
+        </p>
+        <p>
+          Yet I regularly see designs that were clearly created with no specific process in mind.
+          The team was iterating in CAD and optimising for aesthetics and function — both fine goals —
+          without anchoring to the manufacturing reality they'd eventually need to satisfy.
+        </p>
+
+        <div class="callout">
+          <p><strong>Quick check:</strong> Can you name the primary and secondary manufacturing
+          processes for every component in your assembly, and can you list two DFM constraints
+          specific to each? If not, you're designing without a process constraint — and that's a risk.</p>
+        </div>
+
+        <h3>2. Tolerancing by Instinct Rather Than Analysis</h3>
+        <p>
+          Tolerance stack-up analysis is not optional. If you have a chain of dimensions
+          that must collectively fall within a specified envelope — an assembly fit, a clearance,
+          a sealing surface — you need to know what the worst-case and statistical outcomes are
+          before you commit to print.
+        </p>
+        <p>
+          The most common failure mode: tight tolerances specified on individual parts without
+          understanding how their accumulated variation affects the assembly. When the parts
+          arrive from manufacturing, they're all "in spec" — but the assembly doesn't fit.
+        </p>
+
+        <h3>3. Ignoring Second-Source and Material Availability</h3>
+        <p>
+          Your beautiful design calls for a specific grade of stainless steel, sourced from
+          a single supplier, in a size that happens to have a 16-week lead time. This is not
+          a DFM problem in the traditional sense, but it absolutely belongs in a DFM conversation.
+        </p>
+        <p>
+          Manufacturability includes supplying the design with materials that are available,
+          affordable, and procurable through more than one supply chain path.
+        </p>
+
+        <div class="post-image">
+          <span>Image: DFM Analysis Example</span>
+        </div>
+
+        <h2>How to Build DFM Into Your Process From Day One</h2>
+
+        <ol>
+          <li><strong>Decide on your manufacturing process during the requirements phase.</strong> Before a CAD model exists, you should have a view on whether this component will be injected, machined, stamped, cast, or 3D printed. This decision should be part of your requirements document.</li>
+          <li><strong>Run a DFM review at every design stage gate.</strong> Not once at the end. At concept, at preliminary design, at detailed design. Each review should check against the manufacturing process you've committed to.</li>
+          <li><strong>Run tolerance stack-ups before finalising your drawings.</strong> Even a worst-case analysis done in a spreadsheet will surface problems that a CAD model won't show you.</li>
+          <li><strong>Talk to your CM before you think you need to.</strong> An early conversation with a contract manufacturer, before your design is "locked", is invaluable. They've seen what fails. Use that knowledge.</li>
+          <li><strong>Treat DFM as a cost driver, not just a manufacturing constraint.</strong> Good DFM decisions typically reduce part cost, reduce assembly time, and reduce field failure rates. It's not just about whether something can be made — it's about how well it can be made.</li>
+        </ol>
+
+        <h2>What a Good DFM Review Actually Covers</h2>
+        <p>
+          When we conduct a DFM review for a client, we're systematically working through:
+        </p>
+        <ul>
+          <li>Wall thickness uniformity and sink mark risk (injection moulded parts)</li>
+          <li>Draft angle adequacy for ejection (injection moulded parts)</li>
+          <li>Undercuts and side-action requirements (tool complexity and cost impact)</li>
+          <li>Bend radius and minimum flange widths (sheet metal parts)</li>
+          <li>Feature accessibility for machining (5-axis vs 3-axis implications)</li>
+          <li>Assembly sequence and access for fastener torquing</li>
+          <li>Component orientation and self-locating features</li>
+          <li>Surface finish specifications and their cost implications</li>
+          <li>Tolerance allocation across the stack-up critical paths</li>
+          <li>Material specifications and supplier availability</li>
+        </ul>
+
+        <p>
+          This is not a short checklist. Doing it properly takes time. But the cost of doing it
+          properly is a fraction of the cost of discovering any of these problems after you've
+          committed to tooling.
+        </p>
+
+        <h2>The Bottom Line</h2>
+        <p>
+          DFM is not a gate you pass. It's a posture you maintain throughout the design process.
+          If you're not asking "how will this be made?" at every design review, you're accumulating
+          risk that will eventually find you.
+        </p>
+        <p>
+          The startups that get hardware right the first time aren't more talented than the ones
+          that don't. They're more disciplined about treating manufacturing constraints as design
+          inputs rather than manufacturing problems.
+        </p>
+
+        <!-- Author Box -->
+        <div class="author-box">
+          <div class="author-box-avatar">AH</div>
+          <div>
+            <div class="author-box-name">Akshay Harlalka</div>
+            <div class="author-box-title">MIT Engineer · Ex-ASML · Hardware Product Development</div>
+            <p class="author-box-bio">
+              Akshay leads a boutique engineering practice focused on venture-backed hardware startups.
+              With training from MIT and experience at ASML, he brings high-precision engineering
+              discipline to early-stage product development. He writes weekly on hardware strategy,
+              DFM, and the engineering decisions that make or break startups.
+            </p>
+          </div>
+        </div>
+
+        <!-- Related Posts -->
+        <div class="related-posts">
+          <p class="section-label" style="margin-bottom:12px;">Continue Reading</p>
+          <h3>More from Hardware Thinking</h3>
+          <div class="related-grid">
+            <a href="blog-post.html" class="blog-card">
+              <div class="blog-img" style="height:160px;">
+                <span class="blog-img-placeholder">Supply Chain</span>
+              </div>
+              <div class="blog-body">
+                <div class="blog-meta">Mar 3, 2026 · 8 min</div>
+                <h3 class="blog-card-title" style="font-size:0.95rem;">How to Build a Resilient Component Strategy</h3>
+                <span class="read-more" style="margin-top:12px;">Read</span>
+              </div>
+            </a>
+            <a href="blog-post.html" class="blog-card">
+              <div class="blog-img" style="height:160px;">
+                <span class="blog-img-placeholder">Process</span>
+              </div>
+              <div class="blog-body">
+                <div class="blog-meta">Feb 24, 2026 · 5 min</div>
+                <h3 class="blog-card-title" style="font-size:0.95rem;">The Statement of Work Is Your Best Friend</h3>
+                <span class="read-more" style="margin-top:12px;">Read</span>
+              </div>
+            </a>
+            <a href="blog-post.html" class="blog-card">
+              <div class="blog-img" style="height:160px;">
+                <span class="blog-img-placeholder">Prototyping</span>
+              </div>
+              <div class="blog-body">
+                <div class="blog-meta">Feb 17, 2026 · 7 min</div>
+                <h3 class="blog-card-title" style="font-size:0.95rem;">From Prototype to Production: 5 Gates</h3>
+                <span class="read-more" style="margin-top:12px;">Read</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </article>
+
+      <!-- Sidebar -->
+      <aside class="post-sidebar">
+        <div class="sidebar-section">
+          <span class="sidebar-label">In This Article</span>
+          <nav class="toc-list">
+            <a href="#">What DFM Actually Means</a>
+            <a href="#">The Three DFM Failures</a>
+            <a href="#">How to Build DFM In</a>
+            <a href="#">What a Good Review Covers</a>
+            <a href="#">The Bottom Line</a>
+          </nav>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-cta">
+            <h5>Need a DFM Review?</h5>
+            <p>Get a comprehensive DFM audit of your design before you commit to tooling. Fixed price, 7-day turnaround.</p>
+            <a href="services.html#packages" class="btn btn-white btn-sm btn-full">View DFM Package <i class="arrow">→</i></a>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <span class="sidebar-label">Newsletter</span>
+          <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.6; margin-bottom:16px; max-width:none;">
+            Get weekly hardware insights like this one delivered to your inbox.
+          </p>
+          <form action="#" method="post" style="display:flex; flex-direction:column; gap:8px;">
+            <input type="email" placeholder="your@email.com" class="form-input" style="font-size:0.85rem; padding:11px 14px;" required />
+            <button type="submit" class="btn btn-black btn-full" style="font-size:0.82rem;">Subscribe Free</button>
+          </form>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ========================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="index.html" class="footer-brand-logo">Akshay Harlalka<span></span></a>
+          <p class="footer-tagline">Full stack engineering for venture-backed hardware startups.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="LinkedIn">in</a>
+            <a href="#" aria-label="X">𝕏</a>
+            <a href="mailto:hello@akshayharlalka.com" aria-label="Email">@</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Services</h5>
+          <ul>
+            <li><a href="services.html#bespoke">Bespoke Engineering</a></li>
+            <li><a href="services.html#packages">Fixed-Price Packages</a></li>
+            <li><a href="services.html#process">Our Process</a></li>
+            <li><a href="contact.html">Book Consultation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Explore</h5>
+          <ul>
+            <li><a href="about.html">About Akshay</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="index.html#newsletter">Newsletter</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Legal &amp; Info</h5>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">NDA Template</a></li>
+            <li><a href="fact-sheet.html">Fact Sheet</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Akshay Harlalka. All rights reserved.</p>
+        <p class="footer-copy">MIT &amp; Ex-ASML Engineering · Based Globally</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

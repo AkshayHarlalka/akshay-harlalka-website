@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moment Stiffness in Bolted Connections — Akshay Harlalka</title>
+  <meta name="description" content="Most guidance on bolted joints focuses on axial stiffness — but real machines experience moments. Here's a practical method for estimating moment stiffness that every precision engineer should know." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>
+    /* ===== BLOG POST SPECIFIC STYLES ====================== */
+    .post-hero {
+      background: var(--black);
+      padding: 160px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .post-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .post-hero-inner { position: relative; z-index: 1; max-width: 760px; }
+    .post-hero .post-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .post-hero .post-meta span { display: flex; align-items: center; gap: 8px; }
+    .post-hero h1 { color: var(--white); font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; }
+    .post-hero .post-intro {
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.7;
+      margin-top: 24px;
+      max-width: 580px;
+    }
+
+    /* Post layout */
+    .post-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 80px;
+      align-items: start;
+      padding: 80px 0 120px;
+    }
+
+    /* Article body */
+    .post-body { max-width: none; min-width: 0; }
+    .post-body h2 {
+      font-size: clamp(1.4rem, 2.5vw, 1.875rem);
+      margin: 52px 0 18px;
+      padding-top: 20px;
+    }
+    .post-body h3 {
+      font-size: 1.2rem;
+      margin: 36px 0 14px;
+    }
+    .post-body p {
+      font-size: 1.0625rem;
+      color: var(--text);
+      line-height: 1.8;
+      margin-bottom: 22px;
+      max-width: none;
+    }
+    .post-body ul, .post-body ol {
+      list-style: none;
+      margin: 20px 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .post-body ul li {
+      padding-left: 24px;
+      position: relative;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .post-body ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+    }
+    .post-body ol { list-style: none; counter-reset: ol-counter; }
+    .post-body ol li {
+      counter-increment: ol-counter;
+      padding-left: 36px;
+      position: relative;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    .post-body ol li::before {
+      content: counter(ol-counter, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      font-weight: 700;
+      top: 4px;
+    }
+    .post-body blockquote {
+      border-left: 3px solid var(--black);
+      margin: 36px 0;
+      padding: 20px 32px;
+      background: var(--off-white);
+    }
+    .post-body blockquote p {
+      font-size: 1.15rem;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--black);
+      margin-bottom: 0;
+      line-height: 1.6;
+    }
+    .post-body .callout {
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      margin: 36px 0;
+      background: var(--off-white);
+    }
+    .post-body .callout p { font-size: 0.95rem; margin-bottom: 0; }
+    .post-body .callout strong { color: var(--black); }
+
+    /* Equation block */
+    .equation-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid rgba(255,255,255,0.4);
+      padding: 24px 32px;
+      margin: 32px 0;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--black);
+      line-height: 2;
+    }
+    .equation-block .eq-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      display: block;
+      margin-bottom: 10px;
+    }
+    .equation-block .eq-vars {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      line-height: 1.7;
+      margin-top: 12px;
+    }
+
+    /* Figure images */
+    .post-figure {
+      margin: 40px 0;
+      border: 1px solid var(--border);
+    }
+    .post-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+    }
+    .post-figure figcaption {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      line-height: 1.6;
+    }
+    /* Hero cover image */
+    .post-hero-cover {
+      margin-top: 40px;
+      border: 1px solid rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    .post-hero-cover img {
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 0.92;
+    }
+
+    /* Publication credit */
+    .publication-credit {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+    .publication-credit .pub-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+    .publication-credit .pub-link {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .publication-credit .pub-link a {
+      color: var(--black);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Author box */
+    .author-box {
+      border: 1px solid var(--border);
+      padding: 36px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      margin-top: 64px;
+    }
+    .author-box-avatar {
+      width: 72px;
+      height: 72px;
+      background: var(--off-white);
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .author-box-name  { font-weight: 700; margin-bottom: 4px; }
+    .author-box-title { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; }
+    .author-box-bio   { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; max-width: none; }
+
+    /* Sidebar */
+    .post-sidebar { position: sticky; top: 96px; }
+    .sidebar-section { margin-bottom: 40px; }
+    .sidebar-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+      display: block;
+    }
+    .toc-list { display: flex; flex-direction: column; gap: 0; }
+    .toc-list a {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: block;
+      transition: color var(--t-fast);
+    }
+    .toc-list a:hover { color: var(--black); }
+    .sidebar-cta {
+      border: 1px solid var(--black);
+      padding: 28px 24px;
+      background: var(--black);
+    }
+    .sidebar-cta h5 { color: var(--white); margin-bottom: 10px; font-size: 0.95rem; }
+    .sidebar-cta p  { color: rgba(255,255,255,0.55); font-size: 0.82rem; line-height: 1.6; margin-bottom: 20px; max-width: none; }
+
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .post-layout { grid-template-columns: 1fr; gap: 0; }
+      .post-sidebar { display: none; }
+    }
+  </style>
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+</head>
+<body>
+
+  <!-- ===== HEADER ========================================== -->
+  <header class="site-header" id="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">AH</span>
+          <span class="logo-name">Akshay Harlalka</span>
+        </a>
+        <nav class="main-nav">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#capabilities">Capabilities</a></li>
+            <li><a href="index.html#portfolio">Portfolio</a></li>
+            <li><a href="index.html#about">About</a></li>
+            <li><a href="index.html#insights" class="active">Insights</a></li>
+          </ul>
+        </nav>
+        <a href="index.html#contact" class="btn btn-white btn-sm header-cta">Schedule a Call</a>
+        <button class="mobile-toggle" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav">
+      <a href="index.html">Home</a>
+      <a href="index.html#capabilities">Capabilities</a>
+      <a href="index.html#portfolio">Portfolio</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#insights">Insights</a>
+      <div class="mobile-cta"><a href="index.html#contact" class="btn btn-white btn-full">Schedule a Call</a></div>
+    </nav>
+  </header>
+
+  <!-- ===== POST HERO ======================================= -->
+  <section class="post-hero">
+    <div class="container">
+      <div class="post-hero-inner">
+        <div class="post-meta">
+          <span><a href="index.html#insights" style="color:rgba(255,255,255,0.35); transition:color 0.15s ease;">← All Articles</a></span>
+          <span>Feb 16, 2026</span>
+          <span>6 min read</span>
+          <span>Precision Mechanics</span>
+        </div>
+        <h1>The Bolted Joint Problem<br>Nobody Talks About</h1>
+        <p class="post-intro">
+          Every engineer knows how to calculate axial stiffness in a bolted joint.
+          Almost nobody calculates moment stiffness — even though real machines almost
+          never load bolts purely in tension. Here's a practical method to fix that.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POST CONTENT ==================================== -->
+  <div class="container">
+    <div class="post-layout">
+
+      <!-- Article -->
+      <article class="post-body">
+
+        <!-- Publication credit -->
+        <div class="publication-credit">
+          <span class="pub-label">Published In</span>
+          <span class="pub-link">
+            <a href="https://www.machinedesign.com/mechanical-motion-systems/article/55357533/atomic-machines-a-practical-method-for-estimating-moment-stiffness-in-bolted-connections" target="_blank" rel="noopener">
+              Machine Design — "A Practical Method for Estimating Moment Stiffness in Bolted Connections"
+            </a>
+            &nbsp;· Co-authored with Prof. Alexander H. Slocum (MIT)
+          </span>
+        </div>
+
+        <p>
+          Bolted joints are everywhere in precision machinery — bearing blocks, structural frames,
+          carriage mounts, actuator supports. We spend a lot of time getting them right. We calculate
+          preload. We specify torque. We check axial stiffness.
+        </p>
+        <p>
+          And then we ignore moment stiffness entirely.
+        </p>
+        <p>
+          This is a problem. Real systems don't experience pure axial loads. Force offsets, geometric
+          misalignments, and moments from attached mechanisms all create rotational loading at the
+          joint interface. If you haven't characterised that, you don't fully understand how your
+          joint will behave — or how much angular error it will introduce into your system.
+        </p>
+
+        <figure class="post-figure">
+          <img src="images/fig1.avif" alt="Bolted joint axial loading — strain cone formation and bolt/member spring model" />
+          <figcaption>Fig. 1 — Axial loading model: bolt and clamped members as parallel springs with symmetric strain cone</figcaption>
+        </figure>
+
+        <h2>Why Moment Stiffness Gets Overlooked</h2>
+        <p>
+          The answer is partly historical. Most reference texts and design standards were built
+          around the axial loading case, because that's the one with a clean analytical model.
+          Under pure tension, bolts and clamped members behave as parallel springs. The math
+          is tractable. The VDI guidelines give you everything you need.
+        </p>
+        <p>
+          Moment loading is more complex. When a moment is applied to a bolted joint, the strain
+          field across the interface becomes asymmetric — one side compresses further while the
+          opposite side unloads. The effective stiffness you experience depends on the geometry
+          of the clamped zone, the bolt pattern, and the load-line offset. None of these factors
+          appear in a standard axial stiffness calculation.
+        </p>
+        <p>
+          The result: engineers either skip the analysis entirely and rely on safety factors,
+          or they run a full FEA every time they need an answer. Neither is ideal during the
+          early design phase when you're still making layout decisions.
+        </p>
+
+        <blockquote>
+          <p>
+            "Under moment loading, the strain field becomes asymmetric" — and your joint
+            stiffness is no longer the number you calculated.
+          </p>
+        </blockquote>
+
+        <figure class="post-figure">
+          <img src="images/fig2.avif" alt="Asymmetric strain field under moment loading in a bolted joint" />
+          <figcaption>Fig. 2 — Moment loading: asymmetric strain field with one side compressing and the opposite unloading</figcaption>
+        </figure>
+
+        <h2>Where This Actually Matters</h2>
+        <p>
+          Two application areas make moment stiffness a first-order concern:
+        </p>
+
+        <h3>Ball Screw Bearing Support Blocks</h3>
+        <p>
+          A bearing block mounted to a machine base transmits radial and moment loads from the
+          screw into the structure. Any angular compliance at that bolted interface translates
+          directly into positioning error at the end effector. For a system targeting micron-level
+          accuracy, a few microradians of joint rotation under load is not negligible.
+        </p>
+
+        <h3>Additive Manufacturing and High-Speed Motion Systems</h3>
+        <p>
+          In high-acceleration systems, the dynamic loads through structural joints can excite
+          resonances that manifest as chatter, servo instability, or print artefacts. The
+          moment stiffness of bolted connections in the drive train and frame determines
+          where those resonances sit — and whether they fall inside or outside your servo
+          bandwidth. Guessing at this in simulation will give you the wrong answer.
+        </p>
+
+        <h2>A Practical Analytical Model</h2>
+        <p>
+          The approach Alexander Slocum and I developed in our Machine Design paper gives
+          engineers a way to estimate pitch moment stiffness directly from quantities they
+          already know — specifically, the axial stiffness of the joint and the effective
+          width of the clamped interface.
+        </p>
+        <p>
+          The core insight is that moment stiffness can be derived from axial stiffness by
+          treating the interface as a distributed spring and integrating over the contact area.
+          For a rectangular interface, this yields a clean closed-form result. The full derivation
+          and validation data are published in the original
+          <a href="https://www.machinedesign.com/mechanical-motion-systems/article/55357533/atomic-machines-a-practical-method-for-estimating-moment-stiffness-in-bolted-connections" target="_blank" rel="noopener" style="color:var(--black); text-decoration:underline; text-underline-offset:3px;">Machine Design article</a>.
+        </p>
+
+        <figure class="post-figure">
+          <img src="images/fig3.avif" alt="Analytical model for moment stiffness — load-line offset and interface geometry" />
+          <figcaption>Fig. 3 — Analytical framework: load-line offset H<sub>c</sub>, measurement point H, and effective interface width W defining the moment stiffness model</figcaption>
+        </figure>
+
+        <div class="equation-block">
+          <span class="eq-label">Pitch Moment Stiffness</span>
+          K<sub>moment</sub> = K<sub>axial</sub> × W² / 12
+          <div class="eq-vars">
+            Where W = effective interface width (the dimension perpendicular to the rotation axis)<br>
+            K<sub>axial</sub> = axial stiffness of the joint (bolt + member compliance in series)
+          </div>
+        </div>
+
+        <p>
+          This is the same structure as the parallel-axis theorem — and that's not a coincidence.
+          The moment stiffness scales with the <em>square</em> of the interface width. This has
+          an important design implication that most engineers miss.
+        </p>
+        <p>
+          For cases where you need to translate moment stiffness into an equivalent linear
+          stiffness at a specific load point, the expression extends to account for the
+          load-line offset and measurement-point offset:
+        </p>
+
+        <div class="equation-block">
+          <span class="eq-label">Equivalent Linear Stiffness at Load Point</span>
+          K<sub>eq</sub> = K<sub>axial</sub> × W² / (12 × H<sub>c</sub> × H)
+          <div class="eq-vars">
+            Where H<sub>c</sub> = offset of the load line from the joint interface<br>
+            H = distance from the interface to the point where deflection is measured
+          </div>
+        </div>
+
+        <p>
+          We validated both expressions against finite element analysis and experimental data
+          across steel blocks with 2-bolt and 4-bolt patterns, with agreement within a few percent.
+          This puts it squarely in the range that's useful for design exploration — not final
+          sign-off, but good enough to make layout decisions with confidence.
+        </p>
+
+        <figure class="post-figure">
+          <img src="images/fig4.avif" alt="Pitch moment stiffness equation derivation — effective interface width and bolt pattern geometry" />
+          <figcaption>Fig. 4 — Pitch moment stiffness as a function of axial stiffness and effective interface width W</figcaption>
+        </figure>
+
+        <h2>The Design Lever Most Engineers Miss</h2>
+        <p>
+          Because moment stiffness scales with W², the most powerful thing you can do to
+          improve joint rotational stiffness is increase the effective interface width.
+          This sounds obvious once you see the equation, but in practice, engineers reach
+          for more bolts or higher preload when stiffness is inadequate — neither of which
+          helps as much as changing the joint geometry.
+        </p>
+
+        <div class="callout">
+          <p><strong>Design rule:</strong> Doubling the effective interface width quadruples
+          the moment stiffness. Doubling the preload improves axial stiffness linearly and
+          has a much smaller effect on the moment case. If you have a stiffness problem,
+          look at your geometry first.</p>
+        </div>
+
+        <figure class="post-figure">
+          <img src="images/fig5.avif" alt="FEA validation — comparison of analytical model vs finite element analysis results" />
+          <figcaption>Fig. 5 — Validation against FEA and experimental data: 2-bolt and 4-bolt steel block patterns, agreement within a few percent</figcaption>
+        </figure>
+
+        <p>
+          In practice, this means spreading your bolt pattern as wide as the envelope allows,
+          using wider flanges, and maximising the area of the clamped interface. These are
+          often low-cost changes at the layout stage that become expensive or impossible
+          to retrofit once tooling is committed.
+        </p>
+
+        <h2>How to Use This in Practice</h2>
+        <ol>
+          <li><strong>Calculate your joint's axial stiffness first.</strong> Use the standard Shigley or VDI approach: bolts and clamped members in parallel, with the effective stiffness cone geometry. This gives you K<sub>axial</sub>.</li>
+          <li><strong>Identify the effective interface width W.</strong> This is the dimension of your clamped zone perpendicular to the axis about which you're concerned with rotation. For a bolt pattern, it's approximately the span between outermost bolt rows.</li>
+          <li><strong>Apply the moment stiffness equation.</strong> K<sub>moment</sub> = K<sub>axial</sub> × W² / 12. This gives you rotational stiffness in N·m/rad.</li>
+          <li><strong>Convert to angular error under your expected moment load.</strong> θ = M / K<sub>moment</sub>. Check this against your system's angular error budget.</li>
+          <li><strong>If the number is too large, widen the interface before adding bolts or preload.</strong> The geometry change will give you a much larger return.</li>
+        </ol>
+
+        <h2>Limitations to Keep in Mind</h2>
+        <p>
+          This model assumes the joint remains in full contact across the interface — i.e.,
+          that the applied moment does not cause the clamped members to separate on one side.
+          If your moment load is large enough to unload the joint on one side, the linear
+          model breaks down and you need to account for the contact nonlinearity explicitly.
+        </p>
+        <p>
+          The model also assumes a rectangular effective contact area with uniform pressure
+          distribution under axial load. For more complex geometries or non-standard bolt
+          patterns, FEA remains the right tool for final validation. But for early design
+          decisions — where you're trading off layout options and trying to understand
+          which parameters matter — this analytical approach gets you there fast.
+        </p>
+
+        <h2>The Broader Point</h2>
+        <p>
+          Precision engineering is full of second-order effects that get ignored because
+          there's no convenient formula in the handbook. Moment stiffness in bolted joints
+          is one of them. It's not exotic — it's a basic consequence of how loads actually
+          transfer through real assemblies. The gap has been analytical accessibility, not
+          physical understanding.
+        </p>
+        <p>
+          The goal of work like this is to close that gap: give working engineers tools they
+          can apply during design, not just after the fact. A formula you can run in a
+          spreadsheet during a layout review is worth more than a perfect FEA model that
+          doesn't get built until detail design.
+        </p>
+        <p>
+          If you work on precision motion systems and haven't been including moment stiffness
+          in your joint analyses, start now. The numbers will often surprise you — and knowing
+          them early is almost always cheaper than discovering the problem in test.
+        </p>
+
+        <!-- Author Box -->
+        <div class="author-box">
+          <div class="author-box-avatar">AH</div>
+          <div>
+            <div class="author-box-name">Akshay Harlalka</div>
+            <div class="author-box-title">Design Engineer · MIT · Ex-ASML · Atomic Machines</div>
+            <p class="author-box-bio">
+              This article is based on research conducted at Atomic Machines and MIT, co-authored
+              with Professor Alexander H. Slocum. The full peer-reviewed paper is published in
+              Machine Design (February 2026). Akshay writes the Hardware Thinking newsletter
+              on precision engineering, motion systems, and the decisions that define hardware products.
+            </p>
+          </div>
+        </div>
+
+
+      </article>
+
+      <!-- Sidebar -->
+      <aside class="post-sidebar">
+        <div class="sidebar-section">
+          <span class="sidebar-label">In This Article</span>
+          <nav class="toc-list">
+            <a href="#">Why It Gets Overlooked</a>
+            <a href="#">Where It Actually Matters</a>
+            <a href="#">The Analytical Model</a>
+            <a href="#">The Design Lever</a>
+            <a href="#">How to Use This</a>
+            <a href="#">Limitations</a>
+          </nav>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-cta">
+            <h5>Precision System Review</h5>
+            <p>Need joint compliance analysis for your motion system? I offer fixed-price structural reviews with a 7-day turnaround.</p>
+            <a href="index.html#contact" class="btn btn-white btn-sm btn-full">Schedule a Call →</a>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <span class="sidebar-label">Newsletter</span>
+          <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.6; margin-bottom:16px; max-width:none;">
+            Hardware Thinking — weekly precision engineering insights delivered to your inbox.
+          </p>
+          <form action="#" method="post" style="display:flex; flex-direction:column; gap:8px;">
+            <input type="email" placeholder="your@email.com" class="form-input" style="font-size:0.85rem; padding:11px 14px;" required />
+            <button type="submit" class="btn btn-black btn-full" style="font-size:0.82rem;">Subscribe Free</button>
+          </form>
+        </div>
+
+        <div class="sidebar-section">
+          <span class="sidebar-label">Original Paper</span>
+          <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.6; margin-bottom:16px; max-width:none;">
+            Full article co-authored with Prof. Alexander H. Slocum (MIT), published in Machine Design, Feb 2026.
+          </p>
+          <a href="https://www.machinedesign.com/mechanical-motion-systems/article/55357533/atomic-machines-a-practical-method-for-estimating-moment-stiffness-in-bolted-connections"
+             target="_blank" rel="noopener"
+             class="btn btn-outline-white btn-sm btn-full">
+            Read on Machine Design →
+          </a>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ========================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="index.html" class="footer-logo">
+            <span class="logo-mark" style="font-size:0.75rem; padding:6px 8px;">AH</span>
+            <span style="font-weight:600; font-size:0.95rem;">Akshay Harlalka</span>
+          </a>
+          <p class="footer-tagline" style="margin-top:16px;">Full stack engineering support for ambitious hardware startups.</p>
+          <div class="footer-social" style="margin-top:20px; display:flex; gap:12px;">
+            <a href="#" class="btn btn-outline-white btn-sm" aria-label="LinkedIn" style="padding:8px 12px; font-size:0.75rem;">in</a>
+            <a href="#" class="btn btn-outline-white btn-sm" aria-label="X" style="padding:8px 12px; font-size:0.75rem;">𝕏</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Explore</h5>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#capabilities">Capabilities</a></li>
+            <li><a href="index.html#portfolio">Portfolio</a></li>
+            <li><a href="index.html#about">About</a></li>
+            <li><a href="index.html#insights">Insights</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Legal &amp; Info</h5>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="fact-sheet.html">Fact Sheet</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Akshay Harlalka. All rights reserved.</p>
+        <p class="footer-copy">Based in SF Bay Area, USA and Mumbai, India</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

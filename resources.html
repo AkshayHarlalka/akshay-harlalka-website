@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog — Hardware Thinking by Akshay Harlalka</title>
+  <meta name="description" content="Weekly insights on hardware product development, DFM, component strategy, and lessons from 10+ years of engineering. By Akshay Harlalka." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+</head>
+<body>
+
+  <!-- ===== HEADER ========================================== -->
+  <header class="site-header" id="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">AH</span>
+          <span class="logo-name">Akshay Harlalka</span>
+        </a>
+        <nav class="main-nav">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="blog.html" class="active">Blog</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <a href="contact.html" class="btn btn-white btn-sm header-cta">Book a Free Call</a>
+        <button class="mobile-toggle" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="about.html">About</a>
+      <a href="products.html">Products</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+      <div class="mobile-cta"><a href="contact.html" class="btn btn-white btn-full">Book a Free Call</a></div>
+    </nav>
+  </header>
+
+  <!-- ===== PAGE HERO ======================================= -->
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-hero-content">
+        <p class="section-label">The Blog</p>
+        <h1>Hardware Thinking</h1>
+        <p class="sub">
+          Practical insights on hardware product development, DFM,
+          component strategy, and lessons from the engineering trenches.
+          No fluff. Just signal.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORY FILTERS ================================ -->
+  <section style="padding:40px 0; border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="category-filters">
+        <button class="filter-btn active">All Articles</button>
+        <button class="filter-btn">Product Development</button>
+        <button class="filter-btn">DFM &amp; Manufacturing</button>
+        <button class="filter-btn">Component Strategy</button>
+        <button class="filter-btn">Startup Engineering</button>
+        <button class="filter-btn">Process &amp; Tools</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED POST ==================================== -->
+  <section style="padding:80px 0; background:var(--off-white);">
+    <div class="container">
+
+      <p class="section-label" style="margin-bottom:32px;">Featured Article</p>
+
+      <a href="blog-post.html" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; text-decoration:none;">
+        <div class="blog-img" style="height:380px; aspect-ratio:auto;">
+          <span class="blog-img-placeholder">Engineering · DFM</span>
+        </div>
+        <div>
+          <div class="blog-meta" style="margin-bottom:16px;">Mar 10, 2026 &nbsp;·&nbsp; 6 min read &nbsp;·&nbsp; DFM &amp; Manufacturing</div>
+          <h2 style="font-size:clamp(1.5rem, 3vw, 2.25rem); margin-bottom:16px; line-height:1.15;">
+            Why 80% of Hardware Startups Fail at the DFM Stage (And How to Beat the Odds)
+          </h2>
+          <p style="font-size:1rem; color:var(--text-secondary); line-height:1.7; margin-bottom:28px; max-width:52ch;">
+            Design for Manufacturability is not a checklist item. It's a mindset that should be present
+            from the very first concept sketch. Here's what most founding teams get wrong —
+            and the specific questions you should be asking before you ever talk to a manufacturer.
+          </p>
+          <span class="read-more" style="font-family:var(--font-mono); font-size:0.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--black); display:flex; align-items:center; gap:8px; font-weight:700;">
+            Read Article <span>→</span>
+          </span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ===== ALL POSTS ======================================= -->
+  <section class="section">
+    <div class="container">
+
+      <div class="blog-grid">
+
+        <a href="blog-post.html" class="blog-card fade-up">
+          <div class="blog-img">
+            <span class="blog-img-placeholder">Supply Chain</span>
+          </div>
+          <div class="blog-body">
+            <div class="blog-meta">Mar 3, 2026 · 8 min read</div>
+            <h3 class="blog-card-title">How to Build a Resilient Component Strategy in a World of Chip Shortages</h3>
+            <p class="blog-excerpt">
+              Single-source components are a ticking time bomb. A smart BOM strategy
+              means designing for second-source substitution from day one.
+            </p>
+            <span class="read-more">Read Article</span>
+          </div>
+        </a>
+
+        <a href="blog-post.html" class="blog-card fade-up">
+          <div class="blog-img">
+            <span class="blog-img-placeholder">Process</span>
+          </div>
+          <div class="blog-body">
+            <div class="blog-meta">Feb 24, 2026 · 5 min read</div>
+            <h3 class="blog-card-title">The Statement of Work Is Your Best Friend — Here's How to Write One</h3>
+            <p class="blog-excerpt">
+              A vague SoW is the root cause of most contractor-client disputes.
+              This is the framework we use to protect both sides on every engagement.
+            </p>
+            <span class="read-more">Read Article</span>
+          </div>
+        </a>
+
+        <a href="blog-post.html" class="blog-card fade-up">
+          <div class="blog-img">
+            <span class="blog-img-placeholder">Product Development</span>
+          </div>
+          <div class="blog-body">
+            <div class="blog-meta">Feb 17, 2026 · 7 min read</div>
+            <h3 class="blog-card-title">From Prototype to Production: The 5 Gates Every Hardware Team Must Pass</h3>
+            <p class="blog-excerpt">
+              EVT, DVT, PVT — the alphabet of hardware development. Understanding
+              what each phase demands prevents costly rework at the worst possible moment.
+            </p>
+            <span class="read-more">Read Article</span>
+          </div>
+        </a>
+
+        <a href="blog-post.html" class="blog-card fade-up">
+          <div class="blog-img">
+            <span class="blog-img-placeholder">Simulation</span>
+          </div>
+          <div class="blog-body">
+            <div class="blog-meta">Feb 10, 2026 · 6 min read</div>
+            <h3 class="blog-card-title">When to Trust Your Simulation (And When to Build the Prototype)</h3>
+            <p class="blog-excerpt">
+              Simulation is a powerful tool, but it's only as good as your boundary
+              conditions and material assumptions. Here's how to know when to rely on it.
+            </p>
+            <span class="read-more">Read Article</span>
+          </div>
+        </a>
+
+        <a href="blog-post.html" class="blog-card fade-up">
+          <div class="blog-img">
+            <span class="blog-img-placeholder">Startup Eng</span>
+          </div>
+          <div class="blog-body">
+            <div class="blog-meta">Feb 3, 2026 · 9 min read</div>
+            <h3 class="blog-card-title">What Venture-Backed Hardware Startups Get Wrong About Engineering Hiring</h3>
+            <p class="blog-excerpt">
+              Hiring a full-time engineering team too early is one of the most expensive
+              mistakes a hardware startup can make. Here's a better model for early stage.
+            </p>
+            <span class="read-more">Read Article</span>
+          </div>
+        </a>
+
+        <a href="blog-post.html" class="blog-card fade-up">
+          <div class="blog-img">
+            <span class="blog-img-placeholder">Tolerancing</span>
+          </div>
+          <div class="blog-body">
+            <div class="blog-meta">Jan 27, 2026 · 5 min read</div>
+            <h3 class="blog-card-title">Tolerance Stack-Up Analysis: The 30-Minute Method That Can Save Your Programme</h3>
+            <p class="blog-excerpt">
+              Most engineering teams discover tolerance problems during assembly.
+              A quick worst-case or RSS analysis earlier in the programme costs far less.
+            </p>
+            <span class="read-more">Read Article</span>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Pagination -->
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:64px;">
+        <button class="filter-btn active" style="min-width:40px;">1</button>
+        <button class="filter-btn" style="min-width:40px;">2</button>
+        <button class="filter-btn" style="min-width:40px;">3</button>
+        <button class="filter-btn" style="min-width:40px; letter-spacing:0;">→</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== NEWSLETTER ====================================== -->
+  <section class="newsletter-section">
+    <div class="container">
+      <p class="eyebrow" style="color:rgba(255,255,255,0.3); justify-content:center; display:flex; margin-bottom:20px; letter-spacing:0.2em;">Stay Sharp</p>
+      <h2>Hardware Thinking, Weekly</h2>
+      <p class="newsletter-sub">
+        Every article distilled into actionable takeaways — delivered to your inbox
+        every Monday morning. Join ~500 engineers and founders already reading.
+      </p>
+      <form class="newsletter-form" action="#" method="post">
+        <input type="email" name="email" class="newsletter-input" placeholder="your@email.com" required />
+        <button type="submit" class="newsletter-submit">Subscribe Free</button>
+      </form>
+      <p class="newsletter-note">No spam. Unsubscribe at any time.</p>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ========================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="index.html" class="footer-brand-logo">Akshay Harlalka<span></span></a>
+          <p class="footer-tagline">Full stack engineering for venture-backed hardware startups.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="LinkedIn">in</a>
+            <a href="#" aria-label="X">𝕏</a>
+            <a href="mailto:hello@akshayharlalka.com" aria-label="Email">@</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Services</h5>
+          <ul>
+            <li><a href="services.html#bespoke">Bespoke Engineering</a></li>
+            <li><a href="services.html#packages">Fixed-Price Packages</a></li>
+            <li><a href="services.html#process">Our Process</a></li>
+            <li><a href="contact.html">Book Consultation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Explore</h5>
+          <ul>
+            <li><a href="about.html">About Akshay</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="index.html#newsletter">Newsletter</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Legal &amp; Info</h5>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">NDA Template</a></li>
+            <li><a href="fact-sheet.html">Fact Sheet</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Akshay Harlalka. All rights reserved.</p>
+        <p class="footer-copy">MIT &amp; Ex-ASML Engineering · Based Globally</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Filter buttons (demo only)
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Only de-activate category filters, not pagination
+        const siblings = btn.closest('.category-filters, div');
+        if (btn.closest('.category-filters')) {
+          document.querySelectorAll('.category-filters .filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

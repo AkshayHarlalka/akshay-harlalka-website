@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">
+  <text x="50" y="108" font-family="Georgia,'Times New Roman',serif" font-size="110" font-weight="bold" fill="#000" text-anchor="middle">&#x03C0;</text>
+  <line x1="20" y1="28" x2="70" y2="28" stroke="#000" stroke-width="8" stroke-linecap="round"/>
+  <polygon points="70,16 92,28 70,40" fill="#000"/>
+</svg>

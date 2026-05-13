@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Component Finder Web App — Akshay Harlalka Engineering</title>
+  <meta name="description" content="Component Finder: intelligent electronic component search, cross-referencing, and BOM validation for hardware engineers. Find primary and second-source alternatives instantly." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>
+    .cf-demo {
+      background: var(--black);
+      border: 1px solid var(--border-dark);
+      padding: 32px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      position: relative;
+      overflow: hidden;
+    }
+    .cf-demo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .cf-demo-inner { position: relative; z-index: 1; }
+    .cf-demo .prompt { color: rgba(255,255,255,0.3); }
+    .cf-demo .query { color: var(--white); font-weight: 700; }
+    .cf-demo .result-label { color: rgba(255,255,255,0.35); font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; margin-top: 20px; margin-bottom: 8px; }
+    .cf-demo .result-row { display: flex; gap: 24px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .cf-demo .result-pn { color: rgba(255,255,255,0.85); min-width: 140px; }
+    .cf-demo .result-mfr { color: rgba(255,255,255,0.45); min-width: 100px; }
+    .cf-demo .result-stock { color: rgba(255,255,255,0.45); min-width: 80px; }
+    .cf-demo .result-status { color: rgba(255,255,255,0.9); }
+    .cf-demo .status-ok { color: #6bc98a; }
+    .cf-demo .status-warn { color: #e8a444; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+      margin-top: 64px;
+    }
+    .feature-item {
+      padding: 40px 36px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--t);
+    }
+    .feature-item:hover { background: var(--off-white); }
+    .feature-item:nth-child(3n) { border-right: none; }
+    .feature-item:nth-last-child(-n+3) { border-bottom: none; }
+    .feature-icon {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      color: rgba(0,0,0,0.12);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+    .feature-item h4 { margin-bottom: 8px; font-size: 0.95rem; }
+    .feature-item p { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6; max-width: none; }
+
+    @media (max-width: 768px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .feature-item:last-child { border-bottom: none; }
+    }
+    @media (min-width: 769px) and (max-width: 1100px) {
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .feature-item:nth-child(3n) { border-right: 1px solid var(--border); }
+      .feature-item:nth-child(2n) { border-right: none; }
+      .feature-item:nth-last-child(-n+2) { border-bottom: none; }
+    }
+  </style>
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+</head>
+<body>
+
+  <!-- ===== HEADER ========================================== -->
+  <header class="site-header" id="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">AH</span>
+          <span class="logo-name">Akshay Harlalka</span>
+        </a>
+        <nav class="main-nav">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <a href="contact.html" class="btn btn-white btn-sm header-cta">Book a Free Call</a>
+        <button class="mobile-toggle" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="about.html">About</a>
+      <a href="products.html">Products</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+      <div class="mobile-cta"><a href="contact.html" class="btn btn-white btn-full">Book a Free Call</a></div>
+    </nav>
+  </header>
+
+  <!-- ===== HERO ============================================ -->
+  <section class="hero" style="min-height:80vh;">
+    <div class="container">
+      <div class="hero-inner">
+
+        <div style="display:flex; gap:12px; margin-bottom:32px; flex-wrap:wrap;">
+          <span style="font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.4); border:1px solid rgba(255,255,255,0.15); padding:5px 12px;">Product</span>
+          <span style="font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.9); background:rgba(255,255,255,0.12); padding:5px 12px;">Live</span>
+        </div>
+
+        <h1 style="max-width:700px;">Component Finder<br>Web App</h1>
+
+        <p class="hero-sub">
+          Intelligent component search and cross-referencing for hardware engineers.
+          Find the right part — and its second-source alternatives — in seconds,
+          not hours.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#" class="btn btn-white btn-lg">
+            Launch App <i class="arrow">→</i>
+          </a>
+          <a href="#features" class="btn btn-outline-white btn-lg">
+            See Features
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEMO TERMINAL =================================== -->
+  <section style="background:var(--near-black); padding:80px 0; border-bottom:1px solid var(--border-dark);">
+    <div class="container">
+      <div class="cf-demo">
+        <div class="cf-demo-inner">
+          <div class="prompt">component-finder v2.1.0 — ready</div>
+          <div style="margin-top:12px;"><span class="prompt">$ </span><span class="query">search "STM32F4 microcontroller 64-pin LQFP"</span></div>
+
+          <div class="result-label">Primary Results (4 found)</div>
+          <div class="result-row">
+            <span class="result-pn">STM32F401RCT6</span>
+            <span class="result-mfr">STMicro</span>
+            <span class="result-stock">12,400 in stock</span>
+            <span class="result-status status-ok">● Active · 52-week lead: 8wk</span>
+          </div>
+          <div class="result-row">
+            <span class="result-pn">STM32F401RET6</span>
+            <span class="result-mfr">STMicro</span>
+            <span class="result-stock">8,200 in stock</span>
+            <span class="result-status status-ok">● Active · 52-week lead: 6wk</span>
+          </div>
+
+          <div class="result-label" style="margin-top:24px;">Second-Source Alternatives</div>
+          <div class="result-row">
+            <span class="result-pn">GD32F450RCT6</span>
+            <span class="result-mfr">GigaDevice</span>
+            <span class="result-stock">45,000 in stock</span>
+            <span class="result-status status-ok">● Compatible · Pin-compatible</span>
+          </div>
+          <div class="result-row">
+            <span class="result-pn">MM32F5277E8P</span>
+            <span class="result-mfr">MindMotion</span>
+            <span class="result-stock">3,100 in stock</span>
+            <span class="result-status status-warn">⚠ Partial compatibility — verify ADC channels</span>
+          </div>
+
+          <div style="margin-top:24px; color:rgba(255,255,255,0.25); font-size:0.68rem;">→ Export BOM · Flag lifecycle risks · Compare pricing across 12 distributors</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ======================================== -->
+  <section class="section" id="features">
+    <div class="container">
+
+      <div class="section-header">
+        <p class="section-label">Capabilities</p>
+        <h2>Built for the real<br>engineering workflow</h2>
+        <p style="margin-top:16px; color:var(--text-secondary); font-size:1rem; max-width:52ch;">
+          Every feature was designed to solve a specific pain point we saw
+          hardware engineers dealing with — repeatedly.
+        </p>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="feature-grid">
+
+        <div class="feature-item fade-up">
+          <div class="feature-icon">[S]</div>
+          <h4>Intelligent Search</h4>
+          <p>Search by part number, description, or specification. Natural language queries like "64-pin ARM MCU with USB, 3.3V" return ranked results with exact matches and near-matches.</p>
+        </div>
+
+        <div class="feature-item fade-up">
+          <div class="feature-icon">[X]</div>
+          <h4>Cross-Reference Engine</h4>
+          <p>Automatically identifies pin-compatible and functionally equivalent alternatives across 50+ manufacturers. Flags compatibility caveats so you know exactly what needs re-validation.</p>
+        </div>
+
+        <div class="feature-item fade-up">
+          <div class="feature-icon">[L]</div>
+          <h4>Lifecycle Risk Alerts</h4>
+          <p>Flags components approaching end-of-life, last-time-buy status, or with declining stock trends. Know before you design them in — not after tooling is cut.</p>
+        </div>
+
+        <div class="feature-item fade-up">
+          <div class="feature-icon">[P]</div>
+          <h4>Multi-Distributor Pricing</h4>
+          <p>Real-time price and stock data from Digi-Key, Mouser, Arrow, Avnet, and LCSC. Comparison at target volumes — 100, 1K, 10K units — in one view.</p>
+        </div>
+
+        <div class="feature-item fade-up">
+          <div class="feature-icon">[B]</div>
+          <h4>BOM Import &amp; Validation</h4>
+          <p>Upload your BOM as CSV or Excel. The tool validates each line item, identifies single-source risks, flags obsolete parts, and suggests alternatives in a single pass.</p>
+        </div>
+
+        <div class="feature-item fade-up">
+          <div class="feature-icon">[E]</div>
+          <h4>Export &amp; Integration</h4>
+          <p>Export validated BOMs, component reports, and second-source maps as Excel, CSV, or PDF. Designed to fit your existing engineering workflow, not replace it.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== USE CASES ======================================= -->
+  <section class="section section--gray">
+    <div class="container">
+
+      <div class="section-header">
+        <p class="section-label">Use Cases</p>
+        <h2>When engineers reach<br>for Component Finder</h2>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="grid-2">
+        <div style="border:1px solid var(--border); padding:36px 32px; background:var(--white);">
+          <div style="font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:16px;">Scenario 01</div>
+          <h4 style="margin-bottom:12px;">BOM review before design freeze</h4>
+          <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.65; max-width:none;">
+            Run your BOM through Component Finder 4–6 weeks before design freeze.
+            Catch single-source risks, validate lead times against your launch timeline,
+            and identify which components need urgent second-source qualification.
+          </p>
+        </div>
+        <div style="border:1px solid var(--border); padding:36px 32px; background:var(--white);">
+          <div style="font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:16px;">Scenario 02</div>
+          <h4 style="margin-bottom:12px;">Component shortage response</h4>
+          <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.65; max-width:none;">
+            Your lead MCU just went from 12 weeks to 52 weeks overnight.
+            Find pin-compatible alternatives in minutes, with compatibility caveats flagged
+            so your engineers know exactly what firmware and hardware validation is needed.
+          </p>
+        </div>
+        <div style="border:1px solid var(--border); padding:36px 32px; background:var(--white);">
+          <div style="font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:16px;">Scenario 03</div>
+          <h4 style="margin-bottom:12px;">New product concept scoping</h4>
+          <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.65; max-width:none;">
+            Before committing to a microcontroller or sensor family for a new product,
+            use Component Finder to evaluate availability, pricing trends, and the
+            breadth of the second-source ecosystem across candidate components.
+          </p>
+        </div>
+        <div style="border:1px solid var(--border); padding:36px 32px; background:var(--white);">
+          <div style="font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:16px;">Scenario 04</div>
+          <h4 style="margin-bottom:12px;">Procurement team validation</h4>
+          <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.65; max-width:none;">
+            Give your procurement team a structured tool for validating component selections
+            from engineering. Reduces back-and-forth on part number questions and builds
+            a shared language between engineering and supply chain.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== CTA ============================================= -->
+  <section class="section section--dark" style="text-align:center; padding:100px 0;">
+    <div class="container">
+      <p class="eyebrow" style="color:rgba(255,255,255,0.3); justify-content:center; display:flex; margin-bottom:20px; letter-spacing:0.2em;">Get Started</p>
+      <h2 style="color:var(--white); max-width:520px; margin:0 auto 20px;">
+        Ready to find the right components faster?
+      </h2>
+      <p style="color:rgba(255,255,255,0.55); max-width:440px; margin:0 auto 44px; font-size:1rem; line-height:1.65;">
+        Launch the app now, or get in touch if you need a custom integration
+        or a team subscription for your engineering organisation.
+      </p>
+      <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+        <a href="#" class="btn btn-white btn-lg">Launch Component Finder <i class="arrow">→</i></a>
+        <a href="contact.html" class="btn btn-outline-white btn-lg">Contact for Teams</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ========================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="index.html" class="footer-brand-logo">Akshay Harlalka<span></span></a>
+          <p class="footer-tagline">Full stack engineering support for venture-backed hardware startups.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="LinkedIn">in</a>
+            <a href="#" aria-label="X">𝕏</a>
+            <a href="mailto:hello@akshayharlalka.com" aria-label="Email">@</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Services</h5>
+          <ul>
+            <li><a href="services.html#bespoke">Bespoke Engineering</a></li>
+            <li><a href="services.html#packages">Fixed-Price Packages</a></li>
+            <li><a href="services.html#process">Our Process</a></li>
+            <li><a href="contact.html">Book Consultation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Explore</h5>
+          <ul>
+            <li><a href="about.html">About Akshay</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="index.html#newsletter">Newsletter</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Legal &amp; Info</h5>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">NDA Template</a></li>
+            <li><a href="fact-sheet.html">Fact Sheet</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Akshay Harlalka. All rights reserved.</p>
+        <p class="footer-copy">MIT &amp; Ex-ASML Engineering · Based Globally</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
